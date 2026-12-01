@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadCta from '../components/DownloadCta.astro';
+import { featureGroups } from '../data/features';
+---
+<Base title="Features" description="Everything KeyGnosys does: an app-aware shortcut map, a CapsLock control layer for the mouse and app switching, macros, per-program keymaps, and setups you can share.">
+  <div class="wrap page">
+    <p class="eyebrow">Features</p>
+    <h1>Everything KeyGnosys does</h1>
+    <p class="lede">A keyboard map that teaches you shortcuts while you work, a CapsLock layer that drives the mouse and switches between apps, and a setup you can shape, record into and share.</p>
+    {featureGroups.map((g) => (
+      <section id={g.id} aria-labelledby={`h-${g.id}`}>
+        <p class="eyebrow">{g.eyebrow}</p>
+        <h2 id={`h-${g.id}`}>{g.title}</h2>
+        <p class="lede">{g.lede}</p>
+        <div class="grid">
+          {g.items.map((i) => <div class="card"><h3>{i.title}</h3><p>{i.body}</p></div>)}
+        </div>
+      </section>
+    ))}
+    <section aria-label="Get KeyGnosys">
+      <DownloadCta />
+      <p class="fine"><a href="/configs/">Configs</a> · <a href="/trust/">How we earn trust</a> · <a href="/teams/">For teams</a></p>
+    </section>
+  </div>
+</Base>

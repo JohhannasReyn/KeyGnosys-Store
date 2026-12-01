@@ -5,7 +5,7 @@ const none: ContentStatus = { hasRelease: false, hasDocs: false, docsEntry: null
 
 describe('navItems', () => {
   it('omits optional entries when unconfigured', () => {
-    expect(navItems(site, none).map((i) => i.label)).toEqual(['Download', 'Trust', 'Teams', 'GitHub']);
+    expect(navItems(site, none).map((i) => i.label)).toEqual(['Download', 'Features', 'Trust', 'Teams', 'GitHub']);
   });
   it('includes docs, support and community when configured', () => {
     const cfg = applyOverrides(site, JSON.stringify({
@@ -13,7 +13,7 @@ describe('navItems', () => {
       sponsorship: { githubSponsorsUrl: 'https://github.com/sponsors/JohhannasReyn', tiers: [] },
     }));
     const items = navItems(cfg, { ...none, hasDocs: true, docsEntry: '/docs/' });
-    expect(items.map((i) => i.label)).toEqual(['Download', 'Docs', 'Trust', 'Teams', 'Support', 'Community', 'GitHub']);
+    expect(items.map((i) => i.label)).toEqual(['Download', 'Features', 'Docs', 'Trust', 'Teams', 'Support', 'Community', 'GitHub']);
     expect(items.find((i) => i.label === 'Community')?.external).toBe(true);
   });
   it('hides docs when hasDocs is true but entry is missing', () => {

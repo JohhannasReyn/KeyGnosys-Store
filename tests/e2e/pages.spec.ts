@@ -31,3 +31,10 @@ test('newsletter checkbox is unchecked by default', async ({ page }) => {
   await page.goto('/teams/');
   await expect(page.locator('#cf-newsletter')).not.toBeChecked();
 });
+
+test('features page shows the four groups', async ({ page }) => {
+  await page.goto('/features/');
+  for (const name of ['The map', 'The CapsLock layer', 'Make it yours', 'Share your setup']) {
+    await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+  }
+});

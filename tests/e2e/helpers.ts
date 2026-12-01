@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 
-export const ROUTES = ['/', '/download/', '/trust/', '/teams/', '/configs/', '/privacy/', '/docs/', '/docs/getting-started/',
+export const ROUTES = ['/', '/download/', '/features/', '/trust/', '/teams/', '/configs/', '/privacy/', '/docs/', '/docs/getting-started/',
   '/support/', '/subscribe/', '/subscribe/check-email/', '/teams/thanks/', '/errors/rate-limited/'];
 
 export interface OutboxEntry { kind: 'contact' | 'subscribe'; subject?: string; text?: string; replyTo?: string; email?: string }
