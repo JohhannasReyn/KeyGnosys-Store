@@ -20,7 +20,10 @@ software is built to match before launch.
   with a projected release date and a link to follow development on GitHub.
 - At launch nothing changes by hand. A published release replaces the
   "Coming soon!" state automatically (existing `release.json` logic). The
-  projected date lives in one setting (`site.projectedRelease`).
+  projected date lives in one setting, `PROJECTED_RELEASE` in
+  `src/config/launch.ts` (client-safe, unlike `site.ts`, because the download
+  button's browser script reads it too). Once that date passes with no release,
+  the CTA shows "Coming soon!" without a stale date.
 
 ## Non-goals
 

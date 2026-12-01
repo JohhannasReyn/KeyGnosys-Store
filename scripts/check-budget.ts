@@ -5,7 +5,7 @@ import { serve } from './lib/serve';
 import { distPathFor, LAZY_CHUNK } from './lib/perf';
 
 const BUDGET = 300 * 1024;
-const ROUTES = ['/', '/download/', '/teams/', '/trust/', '/docs/'];
+const ROUTES = ['/', '/download/', '/features/', '/teams/', '/trust/', '/docs/'];
 const server = await serve();
 const browser = await chromium.launch();
 let failed = false;
