@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectOS, noReleaseLabel, selectCta, staticCtaList, SOURCE_URL } from '../../src/lib/os';
+import { ctaNoteText, detectOS, isProjectedDateAhead, projectedDateEnd, noReleaseLabel, selectCta, staticCtaList, SOURCE_URL } from '../../src/lib/os';
 import type { ReleaseSummary } from '../../src/lib/releases';
 
 const UA = {
@@ -87,4 +87,18 @@ describe('staticCtaList (no-JS)', () => {
     const now = new Date('2026-11-29T12:00:00Z');
     expect(staticCtaList(null, now)).toEqual([selectCta('windows', null, now)]);
   });
+});
+
+describe('ctaNoteText', () => {
+  it('adds a period to a plain label', () => expect(ctaNoteText('KeyGnosys is not yet available for macOS')).toBe('KeyGnosys is not yet available for macOS. '));
+  it('keeps a label that already ends in punctuation', () => expect(ctaNoteText('Coming soon!')).toBe('Coming soon! '));
+});
+
+describe('isProjectedDateAhead', () => {
+  it('is true through the projected day (UTC)', () => expect(isProjectedDateAhead(new Date('2027-01-01T23:59:59Z'))).toBe(true));
+  it('is false once the day has passed', () => expect(isProjectedDateAhead(new Date('2027-01-02T00:00:00Z'))).toBe(false));
+});
+
+describe('projectedDateEnd', () => {
+  it('is the end of the projected day in UTC, in epoch ms', () => expect(projectedDateEnd()).toBe(Date.parse('2027-01-02T00:00:00Z')));
 });

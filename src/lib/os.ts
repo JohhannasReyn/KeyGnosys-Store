@@ -34,10 +34,19 @@ export type CtaModel =
   | { kind: 'no-release'; label: string; href: string; linkLabel: 'Follow development on GitHub' };
 
 /** "Coming soon!" plus the projected date, until the end of that day (UTC); after that, no stale date. */
-export function noReleaseLabel(now: Date): string {
-  const end = Date.parse(`${PROJECTED_RELEASE}T00:00:00Z`) + 86_400_000;
-  return now.getTime() < end ? `Coming soon! Projected release: ${formatLongDate(PROJECTED_RELEASE)}` : 'Coming soon!';
+/** End of the projected release day (UTC), in epoch milliseconds. */
+export const projectedDateEnd = () => Date.parse(`${PROJECTED_RELEASE}T00:00:00Z`) + 86_400_000;
+
+export function isProjectedDateAhead(now: Date): boolean {
+  return now.getTime() < projectedDateEnd();
 }
+
+export function noReleaseLabel(now: Date): string {
+  return isProjectedDateAhead(now) ? `Coming soon! Projected release: ${formatLongDate(PROJECTED_RELEASE)}` : 'Coming soon!';
+}
+
+/** A CTA note's lead text: the label plus a period, unless the label already ends in punctuation. */
+export const ctaNoteText = (label: string) => (/[.!?]$/.test(label) ? `${label} ` : `${label}. `);
 
 const noRelease = (now: Date): CtaModel => ({ kind: 'no-release', label: noReleaseLabel(now), href: SOURCE_URL, linkLabel: 'Follow development on GitHub' });
 

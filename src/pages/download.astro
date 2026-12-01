@@ -6,11 +6,11 @@ import SubscribeForm from '../components/SubscribeForm.astro';
 import release from '../data/release.json';
 import type { ValidatedRelease } from '../lib/releases';
 import { formatDate, formatLongDate } from '../lib/format';
-import { noReleaseLabel, SOURCE_URL } from '../lib/os';
+import { isProjectedDateAhead, projectedDateEnd, SOURCE_URL } from '../lib/os';
 import { PROJECTED_RELEASE } from '../config/launch';
 import { site } from '../config/site';
 const r = release as ValidatedRelease | null;
-const dated = noReleaseLabel(new Date()) !== 'Coming soon!';
+const dated = isProjectedDateAhead(new Date());
 ---
 <Base title="Download" description="Download KeyGnosys. Free and open source." footerSubscribe={false}>
   <div class="wrap page" data-availability>
@@ -30,7 +30,7 @@ const dated = noReleaseLabel(new Date()) !== 'Coming soon!';
     ) : (
       <>
         <h1>Coming soon!</h1>
-        <p class="lede">{dated && <>The first release is projected for {formatLongDate(PROJECTED_RELEASE)}. </>}KeyGnosys is built in the open, so you can follow every change as it lands.</p>
+        <p class="lede">{dated && <span data-projected-until={projectedDateEnd()}>The first release is projected for {formatLongDate(PROJECTED_RELEASE)}. </span>}KeyGnosys is built in the open, so you can follow every change as it lands.</p>
         <p><a class="btn btn-primary" href={SOURCE_URL} rel="noopener">Follow development on GitHub ↗</a> <a class="btn" href="/features/">See everything it does →</a></p>
       </>
     )}
@@ -38,3 +38,5 @@ const dated = noReleaseLabel(new Date()) !== 'Coming soon!';
     <p class="fine">Prefer a feed? <a href="/releases.xml">Subscribe to releases (Atom)</a>.</p>
   </div>
 </Base>
+<!-- A page built before the projected date must not keep showing it once it has passed. -->
+<script is:inline>for (const e of document.querySelectorAll('[data-projected-until]')) if (Date.now() >= +e.dataset.projectedUntil) e.remove();</script>
