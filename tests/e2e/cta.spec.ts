@@ -51,3 +51,10 @@ test.describe('without JavaScript', () => {
     await expect(cta.getByRole('link', { name: 'Download for Linux' })).toBeVisible();
   });
 });
+
+test('with a release published, no coming-soon text remains', async ({ page }) => {
+  for (const path of ['/', '/download/']) {
+    await page.goto(path);
+    await expect(page.getByText('Coming soon!')).toHaveCount(0);
+  }
+});

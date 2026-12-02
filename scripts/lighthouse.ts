@@ -4,7 +4,7 @@ import lighthouse from 'lighthouse';
 import { serve } from './lib/serve';
 import { failures, median } from './lib/perf';
 
-const ROUTES = ['/', '/download/', '/teams/', '/trust/'];
+const ROUTES = ['/', '/download/', '/features/', '/teams/', '/trust/'];
 const RUNS = 3;
 const MIN = 0.95;
 

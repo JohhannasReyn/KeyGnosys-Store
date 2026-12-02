@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectOS, selectCta, staticCtaList, SOURCE_URL } from '../../src/lib/os';
+import { ctaNoteText, detectOS, isProjectedDateAhead, projectedDateEnd, noReleaseLabel, selectCta, staticCtaList, SOURCE_URL } from '../../src/lib/os';
 import type { ReleaseSummary } from '../../src/lib/releases';
 
 const UA = {
@@ -64,10 +64,17 @@ describe('selectCta', () => {
   it.each(['mobile', 'unknown'] as const)('%s -> browse', (os) => {
     expect(selectCta(os, both)).toEqual({ kind: 'browse', label: 'View downloads', href: '/download/' });
   });
-  it.each(['windows', 'linux', 'macos', 'mobile', 'unknown'] as const)('%s + no release -> coming soon', (os) => {
-    expect(selectCta(os, null)).toEqual({
-      kind: 'no-release', label: 'First release coming soon', href: SOURCE_URL, linkLabel: 'View source on GitHub',
+  const NOW = new Date('2026-11-29T12:00:00Z');
+  it.each(['windows', 'linux', 'macos', 'mobile', 'unknown'] as const)('%s + no release -> coming soon with the projected date', (os) => {
+    expect(selectCta(os, null, NOW)).toEqual({
+      kind: 'no-release', label: 'Coming soon! Projected release: January 1, 2027', href: SOURCE_URL, linkLabel: 'Follow development on GitHub',
     });
+  });
+  it('keeps the date through the last hour of the projected day (UTC)', () => {
+    expect(noReleaseLabel(new Date('2027-01-01T23:00:00Z'))).toBe('Coming soon! Projected release: January 1, 2027');
+  });
+  it('drops a projected date that has passed', () => {
+    expect(noReleaseLabel(new Date('2027-01-02T00:00:00Z'))).toBe('Coming soon!');
   });
 });
 
@@ -77,6 +84,21 @@ describe('staticCtaList (no-JS)', () => {
     expect(staticCtaList(both).map((c) => c.label)).toEqual(['Download for Windows', 'Download for Linux']);
   });
   it('no release -> single coming-soon entry', () => {
-    expect(staticCtaList(null)).toEqual([selectCta('windows', null)]);
+    const now = new Date('2026-11-29T12:00:00Z');
+    expect(staticCtaList(null, now)).toEqual([selectCta('windows', null, now)]);
   });
+});
+
+describe('ctaNoteText', () => {
+  it('adds a period to a plain label', () => expect(ctaNoteText('KeyGnosys is not yet available for macOS')).toBe('KeyGnosys is not yet available for macOS. '));
+  it('keeps a label that already ends in punctuation', () => expect(ctaNoteText('Coming soon!')).toBe('Coming soon! '));
+});
+
+describe('isProjectedDateAhead', () => {
+  it('is true through the projected day (UTC)', () => expect(isProjectedDateAhead(new Date('2027-01-01T23:59:59Z'))).toBe(true));
+  it('is false once the day has passed', () => expect(isProjectedDateAhead(new Date('2027-01-02T00:00:00Z'))).toBe(false));
+});
+
+describe('projectedDateEnd', () => {
+  it('is the end of the projected day in UTC, in epoch ms', () => expect(projectedDateEnd()).toBe(Date.parse('2027-01-02T00:00:00Z')));
 });

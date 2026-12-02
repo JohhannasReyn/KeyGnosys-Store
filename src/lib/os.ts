@@ -1,5 +1,7 @@
 import { PLATFORMS, PLATFORM_NAMES, type Platform } from './platforms';
 import type { ReleaseSummary } from './releases';
+import { PROJECTED_RELEASE } from '../config/launch';
+import { formatLongDate } from './format';
 
 export const SOURCE_URL = 'https://github.com/JohhannasReyn/KeyGnosys';
 
@@ -29,9 +31,24 @@ export type CtaModel =
   | { kind: 'download'; platform: Platform; label: string; href: string; file: string; showOthers: boolean }
   | { kind: 'unavailable'; label: string; href: '/download/'; linkLabel: 'View available downloads' }
   | { kind: 'browse'; label: 'View downloads'; href: '/download/' }
-  | { kind: 'no-release'; label: 'First release coming soon'; href: string; linkLabel: 'View source on GitHub' };
+  | { kind: 'no-release'; label: string; href: string; linkLabel: 'Follow development on GitHub' };
 
-const NO_RELEASE: CtaModel = { kind: 'no-release', label: 'First release coming soon', href: SOURCE_URL, linkLabel: 'View source on GitHub' };
+/** "Coming soon!" plus the projected date, until the end of that day (UTC); after that, no stale date. */
+/** End of the projected release day (UTC), in epoch milliseconds. */
+export const projectedDateEnd = () => Date.parse(`${PROJECTED_RELEASE}T00:00:00Z`) + 86_400_000;
+
+export function isProjectedDateAhead(now: Date): boolean {
+  return now.getTime() < projectedDateEnd();
+}
+
+export function noReleaseLabel(now: Date): string {
+  return isProjectedDateAhead(now) ? `Coming soon! Projected release: ${formatLongDate(PROJECTED_RELEASE)}` : 'Coming soon!';
+}
+
+/** A CTA note's lead text: the label plus a period, unless the label already ends in punctuation. */
+export const ctaNoteText = (label: string) => (/[.!?]$/.test(label) ? `${label} ` : `${label}. `);
+
+const noRelease = (now: Date): CtaModel => ({ kind: 'no-release', label: noReleaseLabel(now), href: SOURCE_URL, linkLabel: 'Follow development on GitHub' });
 
 function downloadCta(p: Platform, release: ReleaseSummary): CtaModel | null {
   const a = release.primaries[p];
@@ -42,8 +59,8 @@ function downloadCta(p: Platform, release: ReleaseSummary): CtaModel | null {
   };
 }
 
-export function selectCta(os: DetectedOS, release: ReleaseSummary | null): CtaModel {
-  if (!release) return NO_RELEASE;
+export function selectCta(os: DetectedOS, release: ReleaseSummary | null, now: Date = new Date()): CtaModel {
+  if (!release) return noRelease(now);
   if (os === 'mobile' || os === 'unknown') return { kind: 'browse', label: 'View downloads', href: '/download/' };
   if (os === 'macos') {
     return { kind: 'unavailable', label: 'KeyGnosys is not yet available for macOS', href: '/download/', linkLabel: 'View available downloads' };
@@ -54,7 +71,7 @@ export function selectCta(os: DetectedOS, release: ReleaseSummary | null): CtaMo
   };
 }
 
-export function staticCtaList(release: ReleaseSummary | null): CtaModel[] {
-  if (!release) return [NO_RELEASE];
+export function staticCtaList(release: ReleaseSummary | null, now: Date = new Date()): CtaModel[] {
+  if (!release) return [noRelease(now)];
   return PLATFORMS.map((p) => downloadCta(p, release)).filter((c): c is CtaModel => c !== null);
 }

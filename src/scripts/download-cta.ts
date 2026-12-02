@@ -1,4 +1,4 @@
-import { detectOS, selectCta, type CtaModel } from '../lib/os';
+import { ctaNoteText, detectOS, selectCta, type CtaModel } from '../lib/os';
 import type { ReleaseSummary } from '../lib/releases';
 
 function link(text: string, href: string, cls = '') {
@@ -18,7 +18,7 @@ function render(c: CtaModel): Node[] {
     default: {
       const p = document.createElement('p');
       p.className = 'cta-note';
-      p.append(`${c.label}. `, link(c.linkLabel, c.href));
+      p.append(ctaNoteText(c.label), link(c.linkLabel, c.href));
       return [p];
     }
   }

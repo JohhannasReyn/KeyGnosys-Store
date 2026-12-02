@@ -44,7 +44,7 @@ export function applyOverrides(cfg: SiteConfig, json: string | undefined): SiteC
 export const site: SiteConfig = applyOverrides(base, process.env.KG_SITE_OVERRIDES);
 
 export function navItems(cfg: SiteConfig, status: ContentStatus): NavItem[] {
-  const items: NavItem[] = [{ label: 'Download', href: '/download/', external: false }];
+  const items: NavItem[] = [{ label: 'Download', href: '/download/', external: false }, { label: 'Features', href: '/features/', external: false }];
   if (status.hasDocs && status.docsEntry) items.push({ label: 'Docs', href: status.docsEntry, external: false });
   items.push({ label: 'Trust', href: '/trust/', external: false }, { label: 'Teams', href: '/teams/', external: false });
   if (cfg.sponsorship) items.push({ label: 'Support', href: '/support/', external: false });
